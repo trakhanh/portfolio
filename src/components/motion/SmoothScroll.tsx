@@ -58,6 +58,13 @@ export function SmoothScroll() {
     // page's until its observer fires: re-measure before every jump.
     const jump = (y: number) => {
       if (lenis) {
+        // When Next already put the page at `y`, Lenis treats scrollTo as a no-op and
+        // leaves a running glide alive, which then drags the new page to the bottom.
+        // Stopping and restarting is its public way to kill that glide.
+        if (!lenis.isStopped) {
+          lenis.stop();
+          lenis.start();
+        }
         lenis.resize();
         lenis.scrollTo(y, { immediate: true, force: true });
       } else window.scrollTo(0, y);
