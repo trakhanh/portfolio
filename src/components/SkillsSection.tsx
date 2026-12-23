@@ -19,7 +19,7 @@ export function SkillsSection() {
   const lite = useLite();
 
   return (
-    <section id="skills" className="relative py-20 sm:py-28">
+    <section id="skills" className="relative py-16 sm:py-24">
       <div className="container-auros">
         <SectionHeading eyebrow={ui.skillsEyebrow} title={ui.skillsTitle} intro={ui.skillsIntro} />
 
@@ -60,16 +60,16 @@ export function SkillsSection() {
         {/* Tool stack + education */}
         <div className="mt-6 grid gap-6 lg:grid-cols-12">
           <Reveal className="lg:col-span-8">
-            <GlassCard className="h-full p-8 sm:p-10">
+            <GlassCard className="flex h-full flex-col p-6 sm:p-10">
               <div className="flex flex-wrap items-baseline justify-between gap-4">
                 <h3 className="text-2xl tracking-[-0.02em]">{ui.stackTitle}</h3>
                 <p className="label-caps">{system.tools.eyebrow}</p>
               </div>
-              <div className="mt-8 grid gap-8 sm:grid-cols-3">
+              <div className="mt-8 grid flex-1 gap-8 sm:grid-cols-3">
                 {system.tools.groups.map((group, gi) => (
-                  <div key={group.title}>
+                  <div key={group.title} className="flex flex-col">
                     <p className="label-caps text-mist">{group.title}</p>
-                    <ul className="mt-4 grid grid-cols-4 gap-2 sm:grid-cols-2">
+                    <ul className="mt-4 grid flex-1 grid-cols-4 gap-2 sm:grid-cols-2">
                       {group.items.map((tool, ti) => (
                         <motion.li
                           key={tool}
@@ -82,7 +82,8 @@ export function SkillsSection() {
                             <TooltipTrigger asChild>
                               <motion.div
                                 whileHover={{ y: -4, scale: 1.06 }}
-                                className="glass-deep flex aspect-square flex-col items-center justify-center gap-2 !rounded-xl p-2"
+                                // Square at least; taller when the card stretches to match its neighbour.
+                                className="glass-deep flex aspect-square h-full min-h-full w-full flex-col items-center justify-center gap-2 !rounded-xl p-2 lg:aspect-auto lg:min-h-[116px]"
                                 tabIndex={0}
                               >
                                 {TOOL_ICONS[tool] ? (
@@ -117,8 +118,8 @@ export function SkillsSection() {
                 </span>
               </div>
 
-              {/* Logo + degree: side by side on phones, stacked on wide cards */}
-              <div className="mt-5 flex items-center gap-4 sm:gap-5 lg:mt-7 lg:mb-6 lg:flex-col lg:items-start">
+              {/* Logo + degree, side by side */}
+              <div className="mt-5 flex items-center gap-4 sm:gap-5 lg:my-7">
                 <motion.div
                   initial={{ opacity: 0, scale: 0.85, rotate: -6 }}
                   whileInView={{ opacity: 1, scale: 1, rotate: 0 }}
@@ -131,11 +132,11 @@ export function SkillsSection() {
                     alt="Logo HUFLIT — Trường Đại học Ngoại ngữ – Tin học TP.HCM"
                     width={210}
                     height={140}
-                    className="h-auto w-[84px] sm:w-[120px] lg:w-[150px]"
+                    className="h-auto w-[84px] sm:w-[120px] lg:w-[96px]"
                   />
                 </motion.div>
                 <div className="min-w-0">
-                  <h3 className="text-lg leading-snug tracking-[-0.01em] sm:text-xl lg:text-2xl lg:leading-tight">{work.education.degree}</h3>
+                  <h3 className="text-lg leading-snug tracking-[-0.01em] sm:text-xl lg:text-lg xl:text-xl">{work.education.degree}</h3>
                   <p className="mt-1.5 text-[13px] leading-snug text-silver sm:text-sm">{work.education.school}</p>
                 </div>
               </div>

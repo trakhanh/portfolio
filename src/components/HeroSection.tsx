@@ -157,7 +157,7 @@ interface RingSpec {
 
 const RINGS: RingSpec[] = [
   { rx: 0.45, ry: 0.27, maxRx: 760, maxRy: 235, tilt: -9, speed: 0.1, tone: "signal" },
-  { rx: 0.37, ry: 0.19, maxRx: 620, maxRy: 165, tilt: 13, speed: -0.14, tone: "indigo" },
+  { rx: 0.4, ry: 0.19, maxRx: 660, maxRy: 165, tilt: 13, speed: -0.14, tone: "indigo" },
 ];
 
 const ORBITERS = [
@@ -171,20 +171,24 @@ const ORBITERS = [
 ];
 
 const TRAIL = 16;
+/** Half the widest badge at full scale, in px. */
+const BADGE_HALF = 95;
 const TONE = { signal: "62,230,212", indigo: "124,140,255" } as const;
 
 /**
  * Gyroscope of two inclined orbits around the orb. Each ring fades toward its
  * far side, carries a comet with a glowing tail, and ferries tool badges that
- * grow and light up on the near side, recede on the far side, and slip behind
- * the copy while crossing the centre column.
+ * grow and light up on the near side, recede on the far side, and fade out
+ * before they reach the copy: `clearOf` is the element they must never touch.
  */
-function Orbit({ ready, delay }: { ready: boolean; delay: number }) {
+function Orbit({ ready, delay, clearOf }: { ready: boolean; delay: number; clearOf: React.RefObject<HTMLElement | null> }) {
   const reduce = useReducedMotion();
   const boxRef = useRef<HTMLDivElement>(null);
   const chipRefs = useRef<(HTMLDivElement | null)[]>([]);
   const cometRefs = useRef<(SVGCircleElement | null)[][]>(RINGS.map(() => []));
   const [size, setSize] = useState({ w: 0, h: 0 });
+  /** Half the width of the copy the badges keep clear of. */
+  const copyHalf = useRef(0);
   // Only animate when the orbit is actually shown (lg+) and on screen.
   const activeRef = useRef(false);
 
@@ -193,6 +197,9 @@ function Orbit({ ready, delay }: { ready: boolean; delay: number }) {
     if (!el) return;
     const ro = new ResizeObserver(([e]) => setSize({ w: e.contentRect.width, h: e.contentRect.height }));
     ro.observe(el);
+    const copy = clearOf.current;
+    const copyRo = new ResizeObserver(([e]) => (copyHalf.current = e.contentRect.width / 2));
+    if (copy) copyRo.observe(copy);
     const mq = window.matchMedia("(min-width: 1024px)");
     let onScreen = true;
     const update = () => (activeRef.current = mq.matches && onScreen);
@@ -205,10 +212,11 @@ function Orbit({ ready, delay }: { ready: boolean; delay: number }) {
     update();
     return () => {
       ro.disconnect();
+      copyRo.disconnect();
       io.disconnect();
       mq.removeEventListener("change", update);
     };
-  }, []);
+  }, [clearOf]);
 
   const geo = RINGS.map((r) => ({
     rx: Math.min(size.w * r.rx, r.maxRx),
@@ -246,7 +254,7 @@ function Orbit({ ready, delay }: { ready: boolean; delay: number }) {
       const x = ex * Math.cos(rad) - ey * Math.sin(rad);
       const y = ex * Math.sin(rad) + ey * Math.cos(rad);
       const depth = (Math.sin(a) + 1) / 2; // 1 = nearest the viewer
-      const clear = Math.min(1, Math.max(0, (Math.abs(x) - rx * 0.42) / (rx * 0.18)));
+      const clear = Math.min(1, Math.max(0, (Math.abs(x) - copyHalf.current - BADGE_HALF) / 50));
       el.style.transform = `translate(-50%, -50%) translate(${x}px, ${y}px) scale(${0.72 + depth * 0.42})`;
       el.style.opacity = String((0.05 + Math.pow(depth, 1.6) * 0.95) * clear);
       el.style.zIndex = String(Math.round(depth * 10));
@@ -385,7 +393,7 @@ function ToolRibbon({ ready, delay }: { ready: boolean; delay: number }) {
               </span>
               <span className="flex flex-col text-left leading-tight">
                 <span className="text-xs font-medium text-white">{o.label}</span>
-                <span className="font-mono text-[9px] tracking-[0.08em] text-[rgb(var(--rgb))] uppercase">{o.kind}</span>
+                <span className="font-mono text-[10px] tracking-[0.06em] text-[rgb(var(--rgb))] uppercase">{o.kind}</span>
               </span>
             </span>
           );
@@ -453,7 +461,7 @@ function StatusPill({ text }: { text: string }) {
             {tags.map((t) => (
               <span
                 key={t}
-                className="rounded-full border border-signal/25 bg-signal/10 px-2 py-1 font-mono text-[11px] leading-none tracking-[0.06em] text-signal max-sm:px-1.5 max-sm:text-[10px]"
+                className="rounded-full border border-signal/25 bg-signal/10 px-2 py-1 font-mono text-[11px] leading-none tracking-[0.06em] text-signal max-sm:px-1.5"
               >
                 {t}
               </span>
@@ -536,11 +544,12 @@ export function HeroSection({ ready = true }: { ready?: boolean }) {
           initial={{ opacity: 0 }}
           animate={go ? { opacity: 1 } : undefined}
           transition={{ duration: 1.2, delay: intro ? INTRO_REVEAL_AT : 0 }}
-          className="absolute inset-0 bg-[radial-gradient(ellipse_46%_38%_at_50%_42%,rgba(5,13,20,0.6),transparent_74%)] max-lg:bg-[radial-gradient(ellipse_46%_26%_at_50%_34svh,rgba(5,13,20,0.5),transparent_74%)]"
+          // Quiets the particles behind the nav (top fade), the name, and the small copy + buttons under it.
+          className="absolute inset-0 bg-[linear-gradient(180deg,rgba(5,13,20,0.85),transparent_96px),radial-gradient(ellipse_30%_20%_at_50%_64%,rgba(5,13,20,0.92)_30%,transparent_100%),radial-gradient(ellipse_46%_38%_at_50%_42%,rgba(5,13,20,0.6),transparent_74%)] max-sm:bg-[linear-gradient(180deg,rgba(5,13,20,0.85),transparent_96px),radial-gradient(ellipse_60%_110px_at_50%_44svh,rgba(5,13,20,0.85)_30%,transparent_100%),radial-gradient(ellipse_46%_26%_at_50%_34svh,rgba(5,13,20,0.5),transparent_74%)] sm:max-lg:bg-[linear-gradient(180deg,rgba(5,13,20,0.85),transparent_96px),radial-gradient(ellipse_52%_150px_at_50%_53svh,rgba(5,13,20,0.85)_30%,transparent_100%),radial-gradient(ellipse_46%_26%_at_50%_34svh,rgba(5,13,20,0.5),transparent_74%)]"
         />
       </motion.div>
 
-      <Orbit ready={go} delay={intro ? INTRO.form + INTRO.hold + 0.4 : 0.4} />
+      <Orbit ready={go} delay={intro ? INTRO.form + INTRO.hold + 0.4 : 0.4} clearOf={nameRef} />
       <HudFrame ready={go} delay={intro ? INTRO_REVEAL_AT : 0.2} />
 
       <motion.div
@@ -554,7 +563,7 @@ export function HeroSection({ ready = true }: { ready?: boolean }) {
         <h1
           ref={nameRef}
           aria-label={`${first} ${last}`}
-          className="mt-7 text-[clamp(3.4rem,min(1rem_+_10vw,15svh),8.5rem)] leading-[1.08] font-medium tracking-[-0.025em] sm:mt-6 [@media(max-height:820px)]:mt-4"
+          className="mt-7 text-[clamp(3.4rem,min(1rem_+_10vw,15svh),8.5rem)] leading-[1.08] font-medium tracking-[-0.025em] sm:mt-6 [@media(max-height:820px)]:mt-4 [@media(max-height:820px)]:text-[clamp(3.4rem,min(1rem_+_10vw,13svh),8.5rem)]"
         >
           {/* Keyed by text so a language switch replays the whole line; per-word keys
               left words shared by both locales ("Gia") frozen while the rest animated. */}
@@ -593,13 +602,13 @@ export function HeroSection({ ready = true }: { ready?: boolean }) {
       <motion.div {...rise(after + 1.3)} className="relative z-10 container-auros pb-6">
         <div className="glass grid grid-cols-3 divide-x divide-mist/10 !rounded-2xl">
           {system.metrics.map((m) => (
-            <div key={m.label} className="flex flex-col items-center gap-1.5 px-2 py-4 text-center sm:items-start sm:gap-2 sm:px-8 sm:py-6 sm:text-left">
-              <CountUp value={m.value} className="text-[28px] leading-none font-medium tracking-[-0.04em] text-lavender sm:text-5xl" />
-              <span className="text-[10px] leading-snug tracking-[0.06em] text-mist uppercase sm:text-[13px] sm:tracking-[0.08em]">{m.label}</span>
+            <div key={m.label} className="flex flex-col items-center gap-1.5 px-2 py-4 text-center sm:items-start sm:gap-2 sm:px-8 sm:py-6 sm:text-left [@media(max-height:820px)]:sm:py-4">
+              <CountUp value={m.value} className="text-[28px] leading-none font-medium tracking-[-0.04em] text-lavender sm:text-5xl [@media(max-height:820px)]:sm:text-4xl" />
+              <span className="text-[11px] leading-snug tracking-[0.04em] text-mist uppercase sm:text-[13px] sm:tracking-[0.08em]">{m.label}</span>
             </div>
           ))}
         </div>
-        <a href="#skills" className="mx-auto mt-5 flex w-fit items-center gap-2 font-mono text-xs tracking-[0.12em] text-silver uppercase hover:text-white">
+        <a href="#skills" className="mx-auto mt-3 flex w-fit items-center gap-2 py-2 font-mono text-xs tracking-[0.12em] text-silver uppercase hover:text-white">
           {ui.scroll}
           <motion.span animate={{ y: [0, 4, 0] }} transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}>
             <ArrowDown className="size-3.5" />

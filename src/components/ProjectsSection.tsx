@@ -19,7 +19,10 @@ import { FadeImage } from "./motion/FadeImage";
 
 type Filter = "all" | "product" | "professional" | "foundation";
 
-/** One pinned project. `lead` is the large card; the others are compact rows beside it. */
+/**
+ * One pinned project: cover beside copy. The covers are 16:10 interface drawings,
+ * so every frame keeps that ratio; cropping cut words and panels in half.
+ */
 function FeaturedCard({ item, lead }: { item: ProjectItem; lead: boolean }) {
   const { ui, href } = useLanguage();
   return (
@@ -28,41 +31,51 @@ function FeaturedCard({ item, lead }: { item: ProjectItem; lead: boolean }) {
         href={href(`/projects/${item.id}/`)}
         onClick={() => markCoverTransition(item.id)}
         aria-label={`${ui.openCase}: ${item.title}`}
-        className={lead ? "flex h-full flex-col" : "flex h-full flex-row"}
+        className={cn("flex h-full flex-col", lead ? "lg:flex-row" : "sm:flex-row sm:items-center")}
       >
         <ViewTransition name={coverName(item.id)}>
         <div
-          className={
+          className={cn(
+            "relative aspect-[16/10] shrink-0 overflow-hidden",
             lead
-              ? "relative aspect-[16/9] overflow-hidden border-b border-mist/10 lg:aspect-auto lg:min-h-[280px] lg:flex-1"
-              : "relative min-h-[132px] w-[36%] shrink-0 overflow-hidden border-r border-mist/10 sm:w-[42%]"
-          }
+              ? "border-b border-mist/10 lg:w-[58%] lg:border-r lg:border-b-0"
+              : "border-b border-mist/10 sm:m-3 sm:mr-0 sm:w-[46%] sm:rounded-lg sm:border",
+          )}
         >
           <FadeImage
             src={asset(item.image)}
             alt=""
             fill
-            sizes={lead ? "(min-width: 1024px) 55vw, 92vw" : "(min-width: 1024px) 18vw, (min-width: 640px) 40vw, 92vw"}
-            className={cn("object-cover transition-transform duration-[1.2s] group-hover:scale-[1.04]", lead && "object-top")}
+            sizes={lead ? "(min-width: 1024px) 55vw, 92vw" : "(min-width: 1024px) 22vw, (min-width: 640px) 42vw, 92vw"}
+            className="object-cover transition-transform duration-[1.2s] group-hover:scale-[1.04]"
           />
         </div>
         </ViewTransition>
-        <div className={lead ? "flex flex-col p-5 sm:p-8" : "flex min-w-0 flex-1 flex-col p-4 sm:p-5"}>
+        <div className={cn("flex min-w-0 flex-1 flex-col p-5", lead && "sm:p-8 lg:justify-center lg:p-10")}>
           <p className="flex flex-wrap items-center gap-x-2 text-xs text-silver">
             <Building2 className="size-3.5 text-slate" />
             <span className="text-mist">{item.org}</span>
             {item.period && <span className="font-mono text-slate">· {item.period}</span>}
           </p>
           <div className="mt-2.5 flex items-start justify-between gap-4">
-            <h3 className={lead ? "text-xl leading-tight tracking-[-0.02em] sm:text-[28px]" : "text-base leading-tight tracking-[-0.02em] sm:text-lg"}>
+            <h3 className={lead ? "text-xl leading-tight tracking-[-0.02em] sm:text-[28px]" : "text-lg leading-tight tracking-[-0.02em]"}>
               {item.title}
             </h3>
             <span className="grid size-8 shrink-0 place-items-center rounded-md bg-[rgba(20,56,76,0.5)] transition-all duration-300 group-hover:bg-signal group-hover:text-abyss sm:size-9">
               <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:rotate-45" />
             </span>
           </div>
-          <p className={lead ? "mt-2 text-sm font-medium text-lavender" : "mt-1.5 text-[13px] font-medium text-lavender sm:mt-2 sm:text-sm"}>{item.result}</p>
-          <p className={lead ? "mt-3 line-clamp-3 text-sm text-silver" : "mt-2 line-clamp-2 text-sm text-silver max-sm:hidden"}>{item.description}</p>
+          <p className={lead ? "mt-3 font-medium text-lavender" : "mt-2 text-sm font-medium text-lavender"}>{item.result}</p>
+          <p className={lead ? "mt-3 text-silver max-lg:line-clamp-3 max-sm:text-sm" : "mt-2 line-clamp-2 text-sm text-silver max-sm:hidden"}>{item.description}</p>
+          {lead && (
+            <div className="mt-6 flex flex-wrap gap-1.5 max-sm:hidden">
+              {item.tags.slice(0, 5).map((tag) => (
+                <Badge key={tag} variant="outline">
+                  {tag}
+                </Badge>
+              ))}
+            </div>
+          )}
         </div>
       </Link>
     </GlassCard>
@@ -78,12 +91,10 @@ function FeaturedProjects({ label, items }: { label: string; items: ProjectItem[
         <span aria-hidden className="size-1.5 bg-signal" />
         {label}
       </p>
-      <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-12 lg:gap-5">
-        <div className="lg:col-span-7">
-          <FeaturedCard item={lead} lead />
-        </div>
+      <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 lg:gap-5">
+        <FeaturedCard item={lead} lead />
         {rest.length > 0 && (
-          <div className="grid gap-4 lg:col-span-5 lg:gap-5">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2 lg:gap-5">
             {rest.map((p) => (
               <FeaturedCard key={p.id} item={p} lead={false} />
             ))}
@@ -98,7 +109,8 @@ function FeaturedProjects({ label, items }: { label: string; items: ProjectItem[
 function ProjectSlide({ item, index, shared }: { item: ProjectItem; index: number; shared: boolean }) {
   const { ui, href } = useLanguage();
   const cover = (
-    <div className="relative aspect-[16/9] overflow-hidden border-b border-mist/10 sm:aspect-[16/10]">
+    // Slides share one height; the cover takes up the slack, so short copy leaves no hole in the card.
+    <div className="relative aspect-[16/10] grow overflow-hidden border-b border-mist/10">
       <div data-parallax className="absolute inset-y-0 -right-[5%] -left-[5%]">
         <FadeImage
           src={asset(item.image)}
@@ -121,7 +133,7 @@ function ProjectSlide({ item, index, shared }: { item: ProjectItem; index: numbe
         aria-label={`${ui.openCase}: ${item.title}`}
       >
         {shared ? <ViewTransition name={coverName(item.id)}>{cover}</ViewTransition> : cover}
-        <div className="flex flex-1 flex-col p-5 sm:p-8">
+        <div className="flex flex-col p-5 sm:p-8">
           <p className="font-mono text-[11px] tracking-[0.1em] text-signal uppercase">
             {String(index + 1).padStart(2, "0")} · {item.phaseLabel}
           </p>
@@ -137,7 +149,7 @@ function ProjectSlide({ item, index, shared }: { item: ProjectItem; index: numbe
             </span>
           </div>
           <p className="mt-2.5 line-clamp-2 text-sm text-silver sm:mt-3 sm:line-clamp-3">{item.description}</p>
-          <div className="mt-auto pt-5 sm:pt-6">
+          <div className="pt-5 sm:pt-6">
             <p className="font-mono text-[11px] tracking-[0.12em] text-slate uppercase">{ui.result}</p>
             <p className="mt-1 text-sm font-medium text-lavender">{item.result}</p>
             <div className="mt-4 flex flex-wrap gap-1.5 sm:mt-5">
@@ -172,7 +184,7 @@ export function ProjectsSection() {
   const featuredIds = new Set(featured.map((p) => p.id));
 
   return (
-    <section id="projects" className="relative py-20 sm:py-28">
+    <section id="projects" className="relative py-16 sm:py-24">
       <div className="container-auros">
         <SectionHeading eyebrow={projects.eyebrow} title={projects.title} intro={projects.intro} />
 

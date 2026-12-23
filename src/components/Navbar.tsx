@@ -2,12 +2,15 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { motion, useMotionValueEvent, useScroll } from "motion/react";
+import { motion } from "motion/react";
 import { ArrowUpRight, Menu } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import { useScrollChrome } from "@/lib/scroll-chrome";
+import { CONTACT } from "@/data/ui-strings";
+import { SOCIAL_ICONS } from "./icons/SocialIcons";
 import { BrandMark } from "./BrandMark";
 
 const SECTION_IDS = ["skills", "systems", "experience", "projects", "proof", "contact"] as const;
@@ -18,17 +21,8 @@ export function Navbar({ onHome = true }: { onHome?: boolean }) {
   const [pillLocale, setPillLocale] = useState<typeof locale | null>(null);
   const pill = pillLocale ?? locale;
   useEffect(() => setPillLocale(null), [locale]);
-  const [scrolled, setScrolled] = useState(false);
-  const [hidden, setHidden] = useState(false);
+  const { scrolled, revealed } = useScrollChrome();
   const [active, setActive] = useState<string>("");
-  const { scrollY } = useScroll();
-
-  useMotionValueEvent(scrollY, "change", (y) => {
-    const prev = scrollY.getPrevious() ?? 0;
-    setScrolled(y > 24);
-    if (y > 480 && y > prev + 4) setHidden(true);
-    else if (y < prev - 4 || y <= 480) setHidden(false);
-  });
 
   const labels: Record<(typeof SECTION_IDS)[number], string> = {
     skills: ui.navSkills,
@@ -60,9 +54,10 @@ export function Navbar({ onHome = true }: { onHome?: boolean }) {
   return (
     <motion.header
       initial={{ y: -90, opacity: 0 }}
-      animate={{ y: hidden ? -90 : 0, opacity: 1 }}
+      animate={{ y: revealed ? 0 : -90, opacity: 1 }}
       transition={{ type: "spring", stiffness: 260, damping: 32 }}
-      className="fixed inset-x-0 top-0 z-50"
+      // Tabbing into the bar while it is tucked away brings it back.
+      className="fixed inset-x-0 top-0 z-50 has-[:focus-visible]:!transform-none"
     >
       <div className="container-auros flex h-20 items-center justify-between gap-4">
         <Link href={onHome ? "#top" : localHref("/")} className="group flex items-center gap-3" aria-label="Trà Nguyễn Gia Khánh">
@@ -160,7 +155,25 @@ export function Navbar({ onHome = true }: { onHome?: boolean }) {
                   </SheetClose>
                 ))}
               </nav>
-              <Button asChild className="mt-auto w-full">
+              <ul className="mt-auto grid grid-cols-3 gap-2">
+                {CONTACT.socials.map((s) => {
+                  const Icon = SOCIAL_ICONS[s.name];
+                  return (
+                    <li key={s.name}>
+                      <a
+                        href={s.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex h-11 items-center justify-center gap-2 rounded-md border border-mist/12 text-[13px] text-mist"
+                      >
+                        <Icon className="size-4" />
+                        {s.name}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+              <Button asChild className="w-full">
                 <a href={content.hero.cvUrl} target="_blank" rel="noopener noreferrer">
                   {content.about.cv}
                   <ArrowUpRight />

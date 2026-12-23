@@ -181,17 +181,22 @@ export function CarouselDeck<T>({
           <motion.div style={{ scaleX: progressSpring }} className="absolute inset-0 origin-left bg-signal" />
         </div>
 
-        <div className="hidden items-center gap-1.5 sm:flex">
+        <div className="hidden items-center sm:flex">
           {snaps.map((_, i) => (
             <button
               key={i}
               type="button"
               aria-label={`${i + 1}`}
               onClick={() => api?.scrollTo(i)}
-              className="relative h-2 cursor-pointer rounded-full bg-mist/20 transition-[width,background] duration-500"
-              style={{ width: i === selected ? 24 : 8 }}
+              aria-current={i === selected}
+              className="group/dot grid h-8 cursor-pointer place-items-center px-1"
             >
-              {i === selected && <motion.span layoutId={`dot-${label}`} className="absolute inset-0 rounded-full bg-signal" />}
+              <span
+                className="relative block h-2 rounded-full bg-mist/20 transition-[width,background] duration-500 group-hover/dot:bg-mist/50"
+                style={{ width: i === selected ? 24 : 8 }}
+              >
+                {i === selected && <motion.span layoutId={`dot-${label}`} className="absolute inset-0 rounded-full bg-signal" />}
+              </span>
             </button>
           ))}
         </div>

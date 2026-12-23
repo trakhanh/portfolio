@@ -43,7 +43,7 @@ const rise = {
   show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE_OUT } },
 };
 
-function DetailPanel({ item, index, total }: { item: ExperienceItem; index: number; total: number }) {
+function DetailPanel({ item, index }: { item: ExperienceItem; index: number }) {
   const { ui, content, href } = useLanguage();
   const [open, setOpen] = useState(false);
   const related = item.key ? content.projects.items.filter((p) => p.orgKey === item.key) : [];
@@ -53,7 +53,7 @@ function DetailPanel({ item, index, total }: { item: ExperienceItem; index: numb
     <GlassCard className="relative h-full overflow-hidden p-5 sm:p-10">
       <span
         aria-hidden
-        className="pointer-events-none absolute -top-6 right-4 font-mono text-[140px] leading-none font-medium text-transparent [-webkit-text-stroke:1px_rgba(62,230,212,0.14)] sm:text-[180px]"
+        className="pointer-events-none absolute -top-6 right-4 hidden font-mono text-[180px] leading-none font-medium text-transparent [-webkit-text-stroke:1px_rgba(62,230,212,0.14)] sm:block"
       >
         {String(index + 1).padStart(2, "0")}
       </span>
@@ -109,7 +109,7 @@ function DetailPanel({ item, index, total }: { item: ExperienceItem; index: numb
             type="button"
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
-            className="mt-2 ml-2 flex cursor-pointer items-center gap-1.5 font-mono text-xs tracking-[0.08em] text-signal uppercase hover:text-white"
+            className="mt-1 ml-2 flex min-h-11 cursor-pointer items-center gap-1.5 font-mono text-xs tracking-[0.08em] text-signal uppercase hover:text-white"
           >
             {open ? ui.showLess : `${ui.showMore} · +${item.highlights.length - HIGHLIGHT_LIMIT}`}
             <ChevronDown className={cn("size-3.5 transition-transform", open && "rotate-180")} />
@@ -175,10 +175,6 @@ function DetailPanel({ item, index, total }: { item: ExperienceItem; index: numb
             </ul>
           </motion.div>
         )}
-
-        <p className="mt-8 font-mono text-xs text-slate">
-          {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
-        </p>
       </motion.div>
     </GlassCard>
   );
@@ -191,14 +187,14 @@ export function ExperienceSection() {
   const [letterOpen, setLetterOpen] = useState(false);
 
   return (
-    <section id="experience" className="relative py-20 sm:py-28">
+    <section id="experience" className="relative py-16 sm:py-24">
       <div className="container-auros">
         <SectionHeading eyebrow={experience.eyebrow} title={experience.title} intro={experience.intro} />
 
         <Reveal className="mt-14">
           <Tabs value={active} onValueChange={setActive} orientation="vertical" className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-12">
             {/* Company rail */}
-            <TabsList className="relative flex h-auto w-full min-w-0 justify-start gap-2 overflow-x-auto bg-transparent p-0 pb-1 [scrollbar-width:none] max-lg:!flex-row max-lg:!items-stretch lg:col-span-4 lg:flex-col lg:gap-1 lg:overflow-visible">
+            <TabsList className="relative flex h-auto w-full min-w-0 justify-start gap-2 overflow-x-auto bg-transparent p-0 pb-1 [scrollbar-width:none] max-lg:!flex-row max-lg:!items-stretch lg:sticky lg:top-28 lg:col-span-4 lg:flex-col lg:gap-1 lg:self-start lg:overflow-visible">
               <span aria-hidden className="absolute top-8 bottom-8 left-[19px] hidden w-px bg-mist/10 lg:block" />
               {experience.items.map((item, i) => {
                 const on = active === String(i);
@@ -245,7 +241,7 @@ export function ExperienceSection() {
                         transition={{ duration: 0.45, ease: EASE_OUT }}
                         className="h-full"
                       >
-                        <DetailPanel item={item} index={i} total={experience.items.length} />
+                        <DetailPanel item={item} index={i} />
                       </motion.div>
                     </TabsContent>
                   ) : null,

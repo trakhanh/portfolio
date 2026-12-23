@@ -42,7 +42,7 @@ export function SystemSection() {
   });
 
   return (
-    <section id="systems" className="relative py-20 sm:py-28">
+    <section id="systems" className="relative py-16 sm:py-24">
       <div className="container-auros">
         <div ref={ref} className="grid gap-12 lg:grid-cols-12 lg:gap-16">
           {/* Sticky narrative + diagram */}
@@ -157,8 +157,9 @@ export function SystemSection() {
                   <Reveal>
                     <GlassCard
                       className={cn(
-                        "p-8 transition-opacity duration-500 sm:p-10",
-                        i === active ? "opacity-100" : "opacity-70",
+                        "p-6 transition-colors duration-500 sm:p-10",
+                        // The step being read is marked by its rim; dimming the others cost legibility.
+                        i === active && "!border-signal/40",
                       )}
                     >
                       <p className="label-caps">{stage.label}</p>
@@ -178,7 +179,7 @@ export function SystemSection() {
         </div>
 
         <Reveal>
-          <blockquote className="mx-auto mt-24 max-w-4xl text-center text-2xl leading-snug tracking-[-0.02em] text-mist sm:text-[34px]">
+          <blockquote className="mx-auto mt-16 max-w-4xl sm:mt-24 text-center text-2xl leading-snug tracking-[-0.02em] text-mist sm:text-[34px]">
             {system.proofNote}
           </blockquote>
         </Reveal>

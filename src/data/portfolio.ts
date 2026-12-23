@@ -248,7 +248,7 @@ export const PORTFOLIO_CONTENT = {
       ]
     },
     "experience": {
-      "eyebrow": "02 · KINH NGHIỆM",
+      "eyebrow": "KINH NGHIỆM",
       "title": "Kinh nghiệm thực tế, không chỉ dự án học tập.",
       "intro": "Ba môi trường doanh nghiệp cho tôi kinh nghiệm triển khai AI, automation và ERP với người dùng thật.",
       "recommendation": {
@@ -336,7 +336,7 @@ export const PORTFOLIO_CONTENT = {
       ]
     },
     "projects": {
-      "eyebrow": "03 · SELECTED WORK",
+      "eyebrow": "DỰ ÁN",
       "title": "14 dự án thể hiện cách tôi giải quyết vấn đề.",
       "intro": "Bốn sản phẩm AI tự phát triển, bảy dự án tại Sun Media, Bông Trà F&B và Vạn Thịnh, cùng ba dự án học thuật tại HUFLIT.",
       "filters": {
@@ -680,7 +680,7 @@ export const PORTFOLIO_CONTENT = {
       ]
     },
     "certificates": {
-      "eyebrow": "04 · UY TÍN & CHỨNG CHỈ",
+      "eyebrow": "UY TÍN & CHỨNG CHỈ",
       "title": "Học liên tục, có bằng chứng.",
       "intro": "Chứng chỉ tiêu biểu về Data Science, AI, IT Support, Data Analytics, Cybersecurity, SQL và Python.",
       "moreLabel": "Kỹ năng được chứng nhận khác",
@@ -854,7 +854,7 @@ export const PORTFOLIO_CONTENT = {
       "cvUrl": "https://drive.google.com/drive/folders/1DyqSabuMZM8SSXEn5prEhj6KoVvWKn66?usp=sharing"
     },
     "contact": {
-      "eyebrow": "05 · LIÊN HỆ",
+      "eyebrow": "LIÊN HỆ",
       "title": "Cần một người hiểu cả AI lẫn vận hành?",
       "intro": "Tôi sẵn sàng trao đổi về các vị trí Applied AI, AI Automation, ERP/Digital Transformation, AI Video Production và R&D tại TP. Hồ Chí Minh.",
       "emailLabel": "Gửi email",
@@ -1112,7 +1112,7 @@ export const PORTFOLIO_CONTENT = {
       ]
     },
     "experience": {
-      "eyebrow": "02 · EXPERIENCE",
+      "eyebrow": "EXPERIENCE",
       "title": "Business experience, not only academic projects.",
       "intro": "Three business environments gave me hands-on experience delivering AI, automation and ERP for real users.",
       "recommendation": {
@@ -1200,7 +1200,7 @@ export const PORTFOLIO_CONTENT = {
       ]
     },
     "projects": {
-      "eyebrow": "03 · SELECTED WORK",
+      "eyebrow": "SELECTED WORK",
       "title": "14 projects that show how I solve problems.",
       "intro": "Four self-built AI products, seven projects at Sun Media, Bong Tra F&B and Van Thinh, and three academic projects at HUFLIT.",
       "filters": {
@@ -1544,7 +1544,7 @@ export const PORTFOLIO_CONTENT = {
       ]
     },
     "certificates": {
-      "eyebrow": "04 · PROOF & CREDENTIALS",
+      "eyebrow": "PROOF & CREDENTIALS",
       "title": "Continuous learning, backed by evidence.",
       "intro": "Selected credentials across Data Science, AI, IT Support, Data Analytics, Cybersecurity, SQL and Python.",
       "moreLabel": "Additional certified skills",
@@ -1718,7 +1718,7 @@ export const PORTFOLIO_CONTENT = {
       "cvUrl": "https://drive.google.com/drive/folders/1DyqSabuMZM8SSXEn5prEhj6KoVvWKn66?usp=sharing"
     },
     "contact": {
-      "eyebrow": "05 · CONTACT",
+      "eyebrow": "CONTACT",
       "title": "Need someone who understands both AI and operations?",
       "intro": "I am open to Applied AI, AI Automation, ERP/Digital Transformation, AI Video Production and R&D opportunities in Ho Chi Minh City.",
       "emailLabel": "Send an email",

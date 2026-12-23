@@ -125,7 +125,7 @@ function Architecture({ arch, label }: { arch: ArchitectureDiagram; label: strin
                 </div>
               )}
               <div className="grid gap-2 sm:grid-cols-[112px_1fr] sm:items-center sm:gap-4">
-                <p className="font-mono text-[10px] tracking-[0.12em] text-slate uppercase">{tier.label}</p>
+                <p className="font-mono text-[11px] tracking-[0.08em] text-slate uppercase">{tier.label}</p>
                 <div className="flex flex-wrap gap-2">
                   {tier.nodes.map((n) => (
                     <div
@@ -300,7 +300,7 @@ export function ProjectDetailClient({ slug }: { slug: string }) {
                     <a
                       href={`#${id}`}
                       className={cn(
-                        "relative block py-2.5 pl-5 text-sm transition-colors",
+                        "relative flex gap-2.5 py-2.5 pl-5 text-sm leading-snug transition-colors",
                         active === id ? "text-white" : "text-silver hover:text-white",
                       )}
                     >
@@ -311,7 +311,7 @@ export function ProjectDetailClient({ slug }: { slug: string }) {
                           transition={{ type: "spring", stiffness: 380, damping: 34 }}
                         />
                       )}
-                      <span className="mr-2 font-mono text-xs text-slate">{String(i + 1).padStart(2, "0")}</span>
+                      <span className="font-mono text-xs leading-[1.6] text-slate">{String(i + 1).padStart(2, "0")}</span>
                       {titles[id]}
                     </a>
                   </li>
@@ -345,10 +345,7 @@ export function ProjectDetailClient({ slug }: { slug: string }) {
                     <span className="absolute top-0.5 -left-[50px] grid size-7 place-items-center rounded-full border border-signal/50 bg-abyss font-mono text-xs text-signal">
                       {i + 1}
                     </span>
-                    <p className="font-mono text-[11px] tracking-[0.12em] text-slate uppercase">
-                      {ui.step} {String(i + 1).padStart(2, "0")}
-                    </p>
-                    <h3 className="mt-1 text-xl leading-snug">{step.title}</h3>
+                    <h3 className="text-xl leading-snug">{step.title}</h3>
                     <p className="mt-2 text-silver">{step.description}</p>
                   </li>
                 ))}
@@ -362,7 +359,7 @@ export function ProjectDetailClient({ slug }: { slug: string }) {
                   <li key={t.name} className="flex flex-col gap-3 p-5 transition-colors hover:bg-mist/[0.03] sm:flex-row sm:gap-5">
                     <div className="flex shrink-0 gap-1.5">
                       {(TECH_ICONS[t.name] ?? []).map((ic) => (
-                        <span key={ic} className="grid size-10 place-items-center rounded-lg bg-mist/95">
+                        <span key={ic} className="grid size-10 place-items-center rounded-lg border border-mist/12 bg-mist/[0.06]">
                           <Image src={`/img/tool-icons/${ic}`} alt="" width={20} height={20} className="size-5 object-contain" />
                         </span>
                       ))}

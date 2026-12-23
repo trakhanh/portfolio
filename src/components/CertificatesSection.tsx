@@ -34,7 +34,7 @@ export function CertificatesSection() {
   const go = (next: number, d = next > active ? 1 : -1) => setState([(next + items.length) % items.length, d]);
 
   return (
-    <section id="proof" className="relative py-20 sm:py-28">
+    <section id="proof" className="relative py-16 sm:py-24">
       <div className="container-auros">
         <SectionHeading eyebrow={certificates.eyebrow} title={certificates.title} intro={certificates.intro} />
 
@@ -67,7 +67,8 @@ export function CertificatesSection() {
                       dragElastic={0.5}
                       onDragEnd={(_, info) => {
                         // A short flick counts as much as a long drag.
-                        const swipe = info.offset.x + info.velocity.x * 0.2;                        if (swipe < -60) go(active + 1, 1);
+                        const swipe = info.offset.x + info.velocity.x * 0.2;
+                        if (swipe < -60) go(active + 1, 1);
                         else if (swipe > 60) go(active - 1, -1);
                       }}
                       variants={{
@@ -104,7 +105,7 @@ export function CertificatesSection() {
                   <p className="w-14 font-mono text-xs text-silver tabular-nums">
                     <span className="text-white">{String(active + 1).padStart(2, "0")}</span> / {String(items.length).padStart(2, "0")}
                   </p>
-                  <div className="flex flex-1 items-center justify-center gap-1.5">
+                  <div className="mx-auto flex max-w-[220px] flex-1 items-center justify-center">
                     {items.map((c, i) => (
                       <button
                         key={c.title}
@@ -112,7 +113,7 @@ export function CertificatesSection() {
                         aria-label={c.title}
                         aria-current={i === active}
                         onClick={() => go(i)}
-                        className="grid h-6 cursor-pointer place-items-center"
+                        className="grid h-8 flex-1 cursor-pointer place-items-center"
                       >
                         <span
                           className={cn(
@@ -261,8 +262,7 @@ export function CertificatesSection() {
                   <div className="mt-3 flex flex-wrap gap-2">
                     {certificates.moreItems.map((m) => (
                       <Badge key={m.code} className="!py-1.5 !text-sm">
-                        <span className="text-lavender">{m.code}</span>
-                        {m.title !== m.code && <span>{m.title}</span>}
+                        {m.title}
                         <span className="text-silver">· {m.issuer}</span>
                       </Badge>
                     ))}

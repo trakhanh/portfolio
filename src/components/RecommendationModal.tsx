@@ -120,7 +120,7 @@ export function RecommendationModal({ open, onOpenChange }: RecommendationModalP
 
         {/* Viewer */}
         <div className="relative flex min-h-0 flex-1 flex-col">
-          <div className="flex items-center justify-between gap-3 border-b border-mist/10 px-4 py-2.5 pr-16 sm:px-5 sm:pr-20">
+          <div className="flex items-center justify-between gap-3 border-b border-mist/10 px-4 py-4 pr-16 sm:px-5 sm:pr-20">
             <div className="flex items-center gap-1 lg:hidden">
               {PAGES.map((_, i) => (
                 <button
@@ -168,7 +168,7 @@ export function RecommendationModal({ open, onOpenChange }: RecommendationModalP
                 animate="center"
                 exit="exit"
                 transition={{ duration: 0.65, ease: EASE_OUT }}
-                className="absolute inset-0 flex items-center justify-center p-4 sm:p-8"
+                className="absolute inset-0 flex items-center justify-center p-4 sm:p-8 sm:pb-13"
               >
                 <motion.div
                   drag={zoom > 1}

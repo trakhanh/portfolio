@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
-import { ArrowUpRight, Check, Copy, FileText, Mail, Phone } from "lucide-react";
+import { Check, Copy, FileText, Mail, Phone } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { CONTACT } from "@/data/ui-strings";
 import { Button } from "@/components/ui/button";
@@ -18,7 +18,7 @@ const ROLES = ["Applied AI", "AI Automation", "ERP / Digital Transformation", "A
 type Seg = { t: string; c: string; href?: string };
 
 /** Types the contact object out character by character once it scrolls into view. */
-function useTypewriter(total: number, start: boolean, speed = 16) {
+function useTypewriter(total: number, start: boolean, speed = 9) {
   const reduce = useReducedMotion();
   const [n, setN] = useState(0);
   useEffect(() => {
@@ -202,14 +202,14 @@ function ContactTerminal() {
               <motion.li
                 key={s.name}
                 initial={{ opacity: 0, y: 12 }}
-                animate={done ? { opacity: 1, y: 0 } : undefined}
+                animate={inView ? { opacity: 1, y: 0 } : undefined}
                 transition={{ delay: 0.1 + i * 0.08, duration: 0.4 }}
               >
                 <a
                   href={s.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex min-w-0 flex-col items-center gap-2 rounded-lg border border-mist/10 bg-mist/[0.03] px-1.5 py-3 text-center transition-all xl:flex-row xl:gap-3 xl:p-3 xl:text-left hover:-translate-y-0.5 hover:border-signal/45 hover:bg-signal/[0.06]"
+                  className="group flex min-w-0 flex-col items-center gap-2 rounded-lg border border-mist/10 bg-mist/[0.03] px-1.5 py-3 text-center transition-all xl:flex-row xl:gap-2.5 xl:p-2.5 xl:text-left hover:-translate-y-0.5 hover:border-signal/45 hover:bg-signal/[0.06]"
                 >
                   <DockScale className="size-9 shrink-0 place-items-center rounded-md border border-mist/12 bg-abyss text-mist transition-colors group-hover:border-signal/50 group-hover:text-signal">
                     <Icon className="size-[18px]" />
@@ -218,7 +218,6 @@ function ContactTerminal() {
                     <span className="block truncate text-[13px] font-medium text-white xl:text-sm">{s.name}</span>
                     <span className="hidden truncate font-mono text-[11px] text-silver xl:block">@{s.handle}</span>
                   </span>
-                  <ArrowUpRight className="hidden size-4 shrink-0 text-slate transition-all xl:block group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-signal" />
                 </a>
               </motion.li>
             );
@@ -236,7 +235,7 @@ export function ContactSection() {
   const tel = `tel:${CONTACT.phone.replace(/\s+/g, "")}`;
 
   return (
-    <section id="contact" className="relative py-20 sm:py-28">
+    <section id="contact" className="relative py-16 sm:py-24">
       <div className="container-auros">
         <div className="relative overflow-hidden rounded-2xl border border-mist/10 bg-deep/85">
           {/* Travelling border beam */}
@@ -327,7 +326,7 @@ export function ContactSection() {
             </div>
 
             {/* Terminal */}
-            <Reveal delay={0.1} className="min-w-0 lg:col-span-6">
+            <Reveal delay={0.1} className="min-w-0 lg:col-span-6 lg:self-center">
               <ContactTerminal />
             </Reveal>
           </div>
