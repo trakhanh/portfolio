@@ -1,11 +1,13 @@
 "use client";
 
-import { useState, ViewTransition } from "react";
+import { ViewTransition } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUpRight, Building2 } from "lucide-react";
+import { ArrowUpRight, Building2, Play, X } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { asset } from "@/data/ui-strings";
+import { TECHS, hasVideo } from "@/data/project-extras";
+import { PHASES, useProjectFilter, type Phase } from "@/lib/project-filter";
 import type { ProjectItem } from "@/types/portfolio";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -14,10 +16,18 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SectionHeading } from "./SectionHeading";
 import { GlassCard } from "./motion/GlassCard";
 import { Reveal, EASE_OUT } from "./motion/Reveal";
-import { CarouselDeck } from "./motion/CarouselDeck";
 import { FadeImage } from "./motion/FadeImage";
 
-type Filter = "all" | "product" | "professional" | "foundation";
+/** Marks covers of projects that have a recording to watch. */
+function VideoMark() {
+  const { ui } = useLanguage();
+  return (
+    <span className="absolute right-2.5 bottom-2.5 z-10 flex items-center gap-1.5 rounded-md bg-abyss/85 px-2 py-1 text-xs font-medium text-white max-sm:right-1.5 max-sm:bottom-1.5 max-sm:px-1.5">
+      <Play className="size-3 fill-signal text-signal" />
+      <span className="max-sm:sr-only">{ui.hasVideo}</span>
+    </span>
+  );
+}
 
 /**
  * One pinned project: cover beside copy. The covers are 16:10 interface drawings,
@@ -49,6 +59,7 @@ function FeaturedCard({ item, lead }: { item: ProjectItem; lead: boolean }) {
             sizes={lead ? "(min-width: 1024px) 55vw, 92vw" : "(min-width: 1024px) 22vw, (min-width: 640px) 42vw, 92vw"}
             className="object-cover transition-transform duration-[1.2s] group-hover:scale-[1.04]"
           />
+          {hasVideo(item) && <VideoMark />}
         </div>
         </ViewTransition>
         <div className={cn("flex min-w-0 flex-1 flex-col p-5", lead && "sm:p-8 lg:justify-center lg:p-10")}>
@@ -86,7 +97,7 @@ function FeaturedProjects({ label, items }: { label: string; items: ProjectItem[
   const [lead, ...rest] = items;
   if (!lead) return null;
   return (
-    <Reveal className="mt-12">
+    <Reveal>
       <p className="flex items-center gap-2 font-mono text-[11px] tracking-[0.12em] text-signal uppercase">
         <span aria-hidden className="size-1.5 bg-signal" />
         {label}
@@ -105,60 +116,43 @@ function FeaturedProjects({ label, items }: { label: string; items: ProjectItem[
   );
 }
 
-/** `shared`: this slide owns the cover hand-off (featured projects hand off from the featured block). */
-function ProjectSlide({ item, index, shared }: { item: ProjectItem; index: number; shared: boolean }) {
+/** Grid card. On phones it lies on its side, so eleven projects stay a quick scroll. */
+function ProjectCard({ item }: { item: ProjectItem }) {
   const { ui, href } = useLanguage();
-  const cover = (
-    // Slides share one height; the cover takes up the slack, so short copy leaves no hole in the card.
-    <div className="relative aspect-[16/10] grow overflow-hidden border-b border-mist/10">
-      <div data-parallax className="absolute inset-y-0 -right-[5%] -left-[5%]">
-        <FadeImage
-          src={asset(item.image)}
-          alt=""
-          fill
-          draggable={false}
-          sizes="(min-width: 1280px) 40vw, (min-width: 640px) 62vw, 90vw"
-          className="object-cover transition-transform duration-[1.2s] group-hover:scale-[1.04]"
-        />
-      </div>
-    </div>
-  );
   return (
     <GlassCard variant="solid" className="group h-full overflow-hidden">
       <Link
         href={href(`/projects/${item.id}/`)}
-        onClick={() => shared && markCoverTransition(item.id)}
-        draggable={false}
-        className="flex h-full flex-col"
+        onClick={() => markCoverTransition(item.id)}
         aria-label={`${ui.openCase}: ${item.title}`}
+        className="flex h-full sm:flex-col"
       >
-        {shared ? <ViewTransition name={coverName(item.id)}>{cover}</ViewTransition> : cover}
-        <div className="flex flex-col p-5 sm:p-8">
-          <p className="font-mono text-[11px] tracking-[0.1em] text-signal uppercase">
-            {String(index + 1).padStart(2, "0")} · {item.phaseLabel}
-          </p>
-          <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-xs text-silver">
-            <Building2 className="size-3.5 text-slate" />
-            <span className="text-mist">{item.org}</span>
-            {item.period && <span className="font-mono text-slate">· {item.period}</span>}
-          </p>
-          <div className="mt-3 flex items-start justify-between gap-4">
-            <h3 className="text-lg leading-tight tracking-[-0.02em] sm:text-2xl">{item.title}</h3>
-            <span className="grid size-8 shrink-0 place-items-center rounded-md sm:size-9 bg-[rgba(20,56,76,0.5)] transition-all duration-300 group-hover:bg-signal group-hover:text-abyss">
-              <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:rotate-45" />
-            </span>
+        <ViewTransition name={coverName(item.id)}>
+          <div className="relative aspect-[16/10] shrink-0 overflow-hidden max-sm:m-3 max-sm:mr-0 max-sm:w-[34%] max-sm:self-start max-sm:rounded-md sm:border-b sm:border-mist/10">
+            <FadeImage
+              src={asset(item.image)}
+              alt=""
+              fill
+              sizes="(min-width: 1024px) 30vw, (min-width: 640px) 46vw, 34vw"
+              className="object-cover transition-transform duration-[1.2s] group-hover:scale-[1.04]"
+            />
+            {hasVideo(item) && <VideoMark />}
           </div>
-          <p className="mt-2.5 line-clamp-2 text-sm text-silver sm:mt-3 sm:line-clamp-3">{item.description}</p>
-          <div className="pt-5 sm:pt-6">
-            <p className="font-mono text-[11px] tracking-[0.12em] text-slate uppercase">{ui.result}</p>
-            <p className="mt-1 text-sm font-medium text-lavender">{item.result}</p>
-            <div className="mt-4 flex flex-wrap gap-1.5 sm:mt-5">
-              {item.tags.slice(0, 4).map((tag, ti) => (
-                <Badge key={tag} variant="outline" className={ti > 2 ? "max-sm:hidden" : undefined}>
-                  {tag}
-                </Badge>
-              ))}
-            </div>
+        </ViewTransition>
+        <div className="flex min-w-0 flex-1 flex-col p-3.5 sm:p-5">
+          <p className="flex flex-wrap items-center gap-x-2 text-xs text-silver">
+            <span className="text-mist">{item.org}</span>
+            {item.period && <span className="font-mono text-slate">{item.period}</span>}
+          </p>
+          <h3 className="mt-1.5 text-base leading-tight tracking-[-0.01em] sm:mt-2 sm:text-lg">{item.title}</h3>
+          <p className="mt-1.5 text-sm leading-snug font-medium text-lavender sm:mt-2">{item.result}</p>
+          <p className="mt-2 line-clamp-2 text-sm text-silver max-sm:hidden">{item.description}</p>
+          <div className="mt-auto flex flex-wrap gap-1.5 pt-4 max-sm:hidden">
+            {item.tags.slice(0, 3).map((tag) => (
+              <Badge key={tag} variant="outline">
+                {tag}
+              </Badge>
+            ))}
           </div>
         </div>
       </Link>
@@ -166,18 +160,31 @@ function ProjectSlide({ item, index, shared }: { item: ProjectItem; index: numbe
   );
 }
 
-export function ProjectsSection() {
-  const { content } = useLanguage();
-  const { projects } = content;
-  const [filter, setFilter] = useState<Filter>("all");
+function ProjectGrid({ items }: { items: readonly ProjectItem[] }) {
+  return (
+    <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 lg:gap-5">
+      {items.map((p) => (
+        <li key={p.id}>
+          <ProjectCard item={p} />
+        </li>
+      ))}
+    </ul>
+  );
+}
 
-  const filters: { id: Filter; label: string; count: number }[] = [
+const chip =
+  "h-10 shrink-0 cursor-pointer rounded-md border px-3.5 text-sm whitespace-nowrap transition-colors disabled:cursor-default disabled:opacity-40 sm:h-9";
+
+export function ProjectsSection() {
+  const { content, ui } = useLanguage();
+  const { projects } = content;
+  const { filter, setFilter, count, active, items } = useProjectFilter(projects.items);
+
+  const tabs = [
     { id: "all", label: projects.filters.all, count: projects.items.length },
-    { id: "product", label: projects.filters.product, count: projects.items.filter((p) => p.phase === "product").length },
-    { id: "professional", label: projects.filters.professional, count: projects.items.filter((p) => p.phase === "professional").length },
-    { id: "foundation", label: projects.filters.foundation, count: projects.items.filter((p) => p.phase === "foundation").length },
+    ...PHASES.map((id) => ({ id, label: projects.filters[id], count: count({ phase: id, tech: null }) })),
   ];
-  const items = projects.items.filter((p) => filter === "all" || p.phase === filter);
+  const current = filter.phase ?? "all";
   const featured = (projects.featured?.ids ?? [])
     .map((id) => projects.items.find((p) => p.id === id))
     .filter((p): p is ProjectItem => !!p);
@@ -188,18 +195,16 @@ export function ProjectsSection() {
       <div className="container-auros">
         <SectionHeading eyebrow={projects.eyebrow} title={projects.title} intro={projects.intro} />
 
-        {featured.length > 0 && <FeaturedProjects label={projects.featured!.label} items={featured} />}
-
-        <Reveal className="mt-12">
-          <Tabs value={filter} onValueChange={(v) => setFilter(v as Filter)}>
+        <Reveal className="mt-10">
+          <Tabs value={current} onValueChange={(v) => setFilter({ ...filter, phase: v === "all" ? null : (v as Phase) })}>
             <TabsList className="glass h-auto w-full gap-1 !rounded-xl bg-transparent p-1.5 group-data-[orientation=horizontal]/tabs:h-auto max-sm:grid max-sm:grid-cols-2 sm:w-fit">
-              {filters.map((f) => (
+              {tabs.map((f) => (
                 <TabsTrigger
                   key={f.id}
                   value={f.id}
                   className="relative isolate h-10 min-w-0 cursor-pointer px-2 text-[11px] tracking-[0.1em] text-silver uppercase sm:px-4 sm:tracking-[0.12em] data-[state=active]:bg-transparent data-[state=active]:text-abyss data-[state=active]:shadow-none sm:text-[12px]"
                 >
-                  {filter === f.id && (
+                  {current === f.id && (
                     <motion.span
                       layoutId="project-filter"
                       className="bg-signal absolute inset-0 -z-10 rounded-md"
@@ -212,27 +217,78 @@ export function ProjectsSection() {
               ))}
             </TabsList>
           </Tabs>
-        </Reveal>
-      </div>
 
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={filter}
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -16, filter: "blur(6px)" }}
-          transition={{ duration: 0.45, ease: EASE_OUT }}
-          className="mt-8"
-        >
-          <CarouselDeck
-            label="projects"
-            items={items}
-            getKey={(p) => p.id}
-            slideClassName="basis-[80%] sm:basis-[62%] lg:basis-[44%] xl:basis-[38%]"
-            renderSlide={(item, i) => <ProjectSlide item={item} index={i} shared={!featuredIds.has(item.id)} />}
-          />
-        </motion.div>
-      </AnimatePresence>
+          {/* One swipeable row on phones, wrapping from tablets up. */}
+          <div
+            role="group"
+            aria-label={ui.filterTech}
+            className="mt-4 flex gap-2 max-sm:-mx-5 max-sm:overflow-x-auto max-sm:px-5 max-sm:pb-1 max-sm:[scrollbar-width:none] sm:flex-wrap"
+          >
+            <button
+              type="button"
+              aria-pressed={!filter.tech}
+              onClick={() => setFilter({ ...filter, tech: null })}
+              className={cn(chip, !filter.tech ? "border-signal/60 bg-signal/10 text-white" : "border-mist/15 text-silver hover:border-mist/35 hover:text-white")}
+            >
+              {ui.allTechs}
+            </button>
+            {TECHS.map((t) => {
+              const n = count({ phase: filter.phase, tech: t.id });
+              const on = filter.tech === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  aria-pressed={on}
+                  disabled={n === 0}
+                  onClick={() => setFilter({ ...filter, tech: on ? null : t.id })}
+                  className={cn(chip, on ? "border-signal/60 bg-signal/10 text-white" : "border-mist/15 text-silver enabled:hover:border-mist/35 enabled:hover:text-white")}
+                >
+                  {t.label} <span className="ml-1 text-xs tabular-nums opacity-70">{n}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="mt-4 flex min-h-10 items-center gap-4 text-sm text-silver">
+            <p aria-live="polite">
+              <span className="text-white tabular-nums">{items.length}</span>
+              {active && `/${projects.items.length}`} {ui.projectsShown}
+            </p>
+            {active && (
+              <button
+                type="button"
+                onClick={() => setFilter({ phase: null, tech: null })}
+                className="flex h-10 cursor-pointer items-center gap-1.5 text-signal hover:text-white"
+              >
+                <X className="size-3.5" />
+                {ui.clearFilters}
+              </button>
+            )}
+          </div>
+        </Reveal>
+
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={`${current}-${filter.tech}`}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, transition: { duration: 0.12 } }}
+            transition={{ duration: 0.35, ease: EASE_OUT }}
+            className="mt-4"
+          >
+            {active ? (
+              <ProjectGrid items={items} />
+            ) : (
+              <>
+                <FeaturedProjects label={projects.featured?.label ?? ""} items={featured} />
+                <h3 className="mt-12 mb-4 text-xl leading-tight tracking-[-0.02em]">{ui.otherProjects}</h3>
+                <ProjectGrid items={items.filter((p) => !featuredIds.has(p.id))} />
+              </>
+            )}
+          </motion.div>
+        </AnimatePresence>
+      </div>
     </section>
   );
 }

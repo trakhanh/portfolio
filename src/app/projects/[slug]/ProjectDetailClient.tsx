@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { motion } from "motion/react";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Check, Lightbulb, ShieldAlert } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Check, Lightbulb, Play, ShieldAlert } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { asset } from "@/data/ui-strings";
 import { Navbar } from "@/components/Navbar";
@@ -19,6 +19,9 @@ import type { ArchitectureDiagram } from "@/types/portfolio";
 import { clearCoverTransition, coverName, isCoverTransition, markCoverTransition } from "@/lib/cover-transition";
 import { goBackToHome } from "@/lib/home-return";
 import { PROJECT_CASES } from "@/data/project-cases";
+import { PROJECT_DEMOS, PROJECT_MEASUREMENTS } from "@/data/project-extras";
+import { ProjectDemoPlayer } from "@/components/ProjectDemoPlayer";
+import { MeasuredResults } from "@/components/MeasuredResults";
 import type { CaseStudyData } from "@/types/portfolio";
 
 /* Icons for each technology entry in the case data */
@@ -200,6 +203,8 @@ export function ProjectDetailClient({ slug }: { slug: string }) {
   const prev = all[(idx - 1 + all.length) % all.length];
   const next = all[(idx + 1) % all.length];
   const L = cases.labels;
+  const demo = PROJECT_DEMOS[slug];
+  const measured = PROJECT_MEASUREMENTS[slug];
   const titles: Record<SectionId, string> = {
     challenge: L.challenge,
     role: L.roleSection,
@@ -242,15 +247,23 @@ export function ProjectDetailClient({ slug }: { slug: string }) {
           >
             {item.description}
           </motion.p>
-          {item.links && item.links.length > 0 && (
+          {(demo || (item.links && item.links.length > 0)) && (
             <motion.div
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5, duration: 0.8, ease: EASE_OUT }}
               className="mt-8 flex flex-wrap gap-3"
             >
-              {item.links.map((link, i) => (
-                <Button key={link.url} asChild variant={i === 0 ? "default" : "glass"}>
+              {demo && (
+                <Button asChild>
+                  <a href="#demo">
+                    <Play />
+                    {ui.watchDemo} ({demo.seconds} {ui.secondsShort})
+                  </a>
+                </Button>
+              )}
+              {item.links?.map((link, i) => (
+                <Button key={link.url} asChild variant={i === 0 && !demo ? "default" : "glass"}>
                   <a href={link.url} target="_blank" rel="noopener noreferrer">
                     {link.label.replace(" ↗", "")}
                     <ArrowUpRight />
@@ -287,6 +300,8 @@ export function ProjectDetailClient({ slug }: { slug: string }) {
               </div>
             ))}
           </dl>
+
+          {demo && <ProjectDemoPlayer key={slug} demo={demo} title={item.title} />}
         </header>
 
         {/* Body: sticky contents + reading column */}
@@ -382,6 +397,11 @@ export function ProjectDetailClient({ slug }: { slug: string }) {
               <Reveal>
                 <p className="text-white">{data.outcome}</p>
               </Reveal>
+              {measured && (
+                <Reveal>
+                  <MeasuredResults data={measured} />
+                </Reveal>
+              )}
               {data.evidence.length > 0 && (
                 <>
                   <p className="mt-8 font-mono text-[11px] tracking-[0.12em] text-slate uppercase">{ui.evidence}</p>

@@ -84,7 +84,6 @@ export const PROJECT_CASES = {
         "evidence": [
           "75 mẫu thuộc 20 họ, mọi mẫu có bố cục dọc và ngang riêng.",
           "Dây chuyền 9 bước tự động từ nội dung đến MP4.",
-          "Đo trên mẫu bản tin: dựng 8 tab rung chữ 3/7 cảnh, dựng 1 tab 0/7 cảnh.",
           "Tự kiểm năm phép đo trên khung hình sau mỗi lượt dựng."
         ],
         "learning": "Với video tự động, độ ổn định quan trọng hơn tốc độ: đo từng lỗi trên khung hình rồi mới quyết định (ví dụ dựng một tab) giúp chất lượng lặp lại được ở mọi lượt dựng.",
@@ -200,8 +199,6 @@ export const PROJECT_CASES = {
         ],
         "outcome": "Thả một video vào là nhận lại video đã lồng tiếng, phụ đề hai thứ tiếng, giọng đọc và nhạc nền tách riêng. Nội dung được xử lý hoàn toàn trên máy, không gửi đi đâu.",
         "evidence": [
-          "Chỉ xuất SRT: 13,1 giây thay vì 168,7 giây cho cả quy trình (nhanh hơn 92%).",
-          "Nhiều giọng cho cùng video dùng chung Demucs và Whisper: bản giọng thứ hai chỉ còn khoảng 29 giây.",
           "Tách người nói: 100% với 4 người (2 nam, 2 nữ) trên giọng dựng sẵn.",
           "Dịch offline 489 câu trong 82 giây, không sót câu nào."
         ],
@@ -1339,7 +1336,6 @@ export const PROJECT_CASES = {
         "evidence": [
           "75 templates in 20 families, each with dedicated vertical and landscape layouts.",
           "A 9-stage automated pipeline from content to MP4.",
-          "Measured on a news template: 8-tab renders jittered in 3/7 scenes, single-tab renders in 0/7.",
           "Five frame metrics checked after every render."
         ],
         "learning": "For automated video, consistency matters more than speed: measuring each defect on the frames before deciding (such as single-tab rendering) makes quality repeatable on every run.",
@@ -1455,8 +1451,6 @@ export const PROJECT_CASES = {
         ],
         "outcome": "Drop in a video and get back the dubbed video, bilingual subtitles, and separate voice and music tracks. Everything is processed on the machine; nothing is uploaded.",
         "evidence": [
-          "SRT only: 13.1 s instead of 168.7 s for the full pipeline (92% faster).",
-          "Multiple voices for one video share Demucs and Whisper: the second voice takes about 29 s.",
           "Speaker separation: 100% with 4 speakers (2 male, 2 female) on synthetic voices.",
           "Offline translation of 489 lines in 82 s with none missed."
         ],
